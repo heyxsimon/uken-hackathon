@@ -50,14 +50,14 @@
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:CelestialBody">
+                <DataTemplate x:DataType="models:Obiekt">
                     <Border Margin="0,4" Padding="12" StrokeThickness="1">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
-                            <Label Text="{Binding Constellation, StringFormat='gwiazdozbior: {0}'}" FontSize="13" />
-                            <Label Text="{Binding Altitude, StringFormat='wysokosc: {0:F1} st.'}" FontSize="13" />
-                            <Label Text="{Binding Azimuth, StringFormat='azymut: {0:F0} st.'}" FontSize="13" />
-                            <Label Text="{Binding Magnitude, StringFormat='jasnosc: {0:F1}'}" FontSize="13" />
+                            <Label Text="{Binding Nazwa}" FontAttributes="Bold" FontSize="16" />
+                            <Label Text="{Binding Gwiazdozbior, StringFormat='gwiazdozbior: {0}'}" FontSize="13" />
+                            <Label Text="{Binding Wysokosc, StringFormat='wysokosc: {0:F1} st.'}" FontSize="13" />
+                            <Label Text="{Binding Azymut, StringFormat='azymut: {0:F0} st.'}" FontSize="13" />
+                            <Label Text="{Binding Jasnosc, StringFormat='jasnosc: {0:F1}'}" FontSize="13" />
                         </VerticalStackLayout>
                     </Border>
                 </DataTemplate>

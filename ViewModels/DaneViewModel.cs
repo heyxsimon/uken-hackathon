@@ -27,7 +27,7 @@ public class DaneViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public ObservableCollection<Pomiar> Pomiary { get; } = new();
-    public ObservableCollection<CelestialBody> Obiekty { get; } = new();
+    public ObservableCollection<Obiekt> Obiekty { get; } = new();
     public Command PobierzCommand { get; }
 
     public string Szerokosc
@@ -101,7 +101,7 @@ public class DaneViewModel : INotifyPropertyChanged
     }
 
     // biezace wartosci pogody
-    private void Pokaz(CurrentWeather? teraz)
+    private void Pokaz(PogodaTeraz? teraz)
     {
         Pomiary.Clear();
         if (teraz is null)
@@ -110,20 +110,20 @@ public class DaneViewModel : INotifyPropertyChanged
             return;
         }
 
-        Pomiary.Add(new Pomiar("temperatura", teraz.Temperature.ToString("F1", Kultura) + " C"));
-        Pomiary.Add(new Pomiar("zachmurzenie", teraz.CloudCover + " %"));
-        Pomiary.Add(new Pomiar("wiatr", teraz.WindSpeed.ToString("F0", Kultura) + " km/h"));
-        Pomiary.Add(new Pomiar("pora", teraz.IsDay == 1 ? "dzien" : "noc"));
-        Pomiary.Add(new Pomiar("godzina pomiaru", Godzina(teraz.Time)));
+        Pomiary.Add(new Pomiar("temperatura", Tekst(teraz.Temperatura, "F1", " C")));
+        Pomiary.Add(new Pomiar("zachmurzenie", Tekst(teraz.Zachmurzenie, "F0", " %")));
+        Pomiary.Add(new Pomiar("wiatr", Tekst(teraz.Wiatr, "F0", " km/h")));
+        Pomiary.Add(new Pomiar("pora", teraz.Dzien switch { 1 => "dzien", 0 => "noc", _ => "brak" }));
+        Pomiary.Add(new Pomiar("godzina pomiaru", Godzina(teraz.Czas)));
     }
 
     // obiekty nad horyzontem
-    private void PokazObiekty(VisiblePlanetsResponse? odpowiedz)
+    private void PokazObiekty(OdpowiedzPlanety? odpowiedz)
     {
         Obiekty.Clear();
-        var widoczne = odpowiedz?.Data
-            .Where(o => o.AboveHorizon)
-            .OrderBy(o => o.Magnitude)
+        var widoczne = odpowiedz?.Dane
+            .Where(o => o.NadHoryzontem)
+            .OrderBy(o => o.Jasnosc)
             .ToList();
 
         if (widoczne is null) return;
@@ -135,6 +135,10 @@ public class DaneViewModel : INotifyPropertyChanged
         Pomiary.Clear();
         Obiekty.Clear();
     }
+
+    // liczba lub brak
+    private static string Tekst(double? wartosc, string format, string jednostka) =>
+        wartosc is null ? "brak" : wartosc.Value.ToString(format, Kultura) + jednostka;
 
     private static string Godzina(string? czas) =>
         DateTime.TryParse(czas, Kultura, DateTimeStyles.None, out var data)

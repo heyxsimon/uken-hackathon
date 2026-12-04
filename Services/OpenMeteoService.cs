@@ -11,11 +11,11 @@ public class OpenMeteoService
 
     public OpenMeteoService(HttpClient http) => _http = http;
 
-    public async Task<CurrentWeather?> GetCurrentAsync(double latitude, double longitude, CancellationToken ct = default)
+    public async Task<PogodaTeraz?> GetCurrentAsync(double latitude, double longitude, CancellationToken ct = default)
     {
         var url = string.Create(CultureInfo.InvariantCulture,
-            $"https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&current=temperature_2m,cloud_cover,is_day,weather_code,wind_speed_10m&timezone=auto");
-        var result = await _http.GetFromJsonAsync<OpenMeteoResponse>(url, ct);
-        return result?.Current;
+            $"https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&current=temperature_2m,cloud_cover,is_day,wind_speed_10m&timezone=auto");
+        var result = await _http.GetFromJsonAsync<OdpowiedzPogoda>(url, ct);
+        return result?.Teraz;
     }
 }

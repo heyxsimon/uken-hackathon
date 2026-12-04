@@ -11,10 +11,10 @@ public class VisiblePlanetsService
 
     public VisiblePlanetsService(HttpClient http) => _http = http;
 
-    public async Task<VisiblePlanetsResponse?> GetAsync(double latitude, double longitude, CancellationToken ct = default)
+    public async Task<OdpowiedzPlanety?> GetAsync(double latitude, double longitude, CancellationToken ct = default)
     {
         var url = string.Create(CultureInfo.InvariantCulture,
             $"https://api.visibleplanets.dev/v3?latitude={latitude}&longitude={longitude}");
-        return await _http.GetFromJsonAsync<VisiblePlanetsResponse>(url, ct);
+        return await _http.GetFromJsonAsync<OdpowiedzPlanety>(url, ct);
     }
 }
