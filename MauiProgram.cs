@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+
+using UKEN_HACKATHON.Services;
 
 namespace UKEN_HACKATHON;
 
@@ -14,6 +16,11 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
+
+        builder.Services.AddSingleton<HttpClient>();
+        builder.Services.AddSingleton<VisiblePlanetsService>();
+        builder.Services.AddSingleton<OpenMeteoService>();
+        builder.Services.AddTransient<MainPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
