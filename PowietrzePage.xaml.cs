@@ -20,6 +20,6 @@ public partial class PowietrzePage : ContentPage
         base.OnAppearing();
         if (!_pierwszeWejscie) return;
         _pierwszeWejscie = false;
-        await _powietrze.Pobierz();
+        await _powietrze.OdswiezCommand.ExecuteAsync(null);
     }
 }

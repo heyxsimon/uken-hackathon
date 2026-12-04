@@ -19,7 +19,7 @@
                 <Entry Grid.Column="1" Text="{Binding Dlugosc}" Placeholder="dlugosc" Keyboard="Numeric" />
             </Grid>
 
-            <Button Text="pobierz dane" Command="{Binding PobierzCommand}" IsEnabled="{Binding Wolne}" />
+            <Button Text="odswiez" Command="{Binding OdswiezCommand}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 
@@ -27,17 +27,28 @@
 
             <Label Text="pogoda teraz, open-meteo" Style="{StaticResource SubHeadline}" />
 
-            <VerticalStackLayout Spacing="4"
-                                 BindableLayout.ItemsSource="{Binding Pomiary}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="models:Pomiar">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="{Binding Nazwa}" />
-                            <Label Grid.Column="1" Text="{Binding Wartosc}" FontAttributes="Bold" />
-                        </Grid>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                  RowSpacing="4" ColumnSpacing="10">
+
+                <Label Text="temperatura, C" />
+                <Label Grid.Column="1" FontAttributes="Bold"
+                       Text="{Binding Temperatura, StringFormat='{0:F1}', TargetNullValue='brak'}" />
+
+                <Label Grid.Row="1" Text="zachmurzenie, %" />
+                <Label Grid.Row="1" Grid.Column="1" FontAttributes="Bold"
+                       Text="{Binding Zachmurzenie, TargetNullValue='brak'}" />
+
+                <Label Grid.Row="2" Text="wiatr, km/h" />
+                <Label Grid.Row="2" Grid.Column="1" FontAttributes="Bold"
+                       Text="{Binding Wiatr, StringFormat='{0:F0}', TargetNullValue='brak'}" />
+
+                <Label Grid.Row="3" Text="pora" />
+                <Label Grid.Row="3" Grid.Column="1" FontAttributes="Bold" Text="{Binding Pora}" />
+
+                <Label Grid.Row="4" Text="godzina pomiaru" />
+                <Label Grid.Row="4" Grid.Column="1" FontAttributes="Bold" Text="{Binding Godzina}" />
+
+            </Grid>
 
             <Label Text="widoczne obiekty, visible planets" Style="{StaticResource SubHeadline}" />
 

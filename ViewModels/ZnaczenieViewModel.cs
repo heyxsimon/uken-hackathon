@@ -1,69 +1,41 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Globalization;
-using System.Runtime.CompilerServices;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using UKEN_HACKATHON.Models;
 using UKEN_HACKATHON.Services;
 
 namespace UKEN_HACKATHON.ViewModels;
 
-public class ZnaczenieViewModel : INotifyPropertyChanged
+public partial class ZnaczenieViewModel : ObservableObject
 {
     private readonly WarunkiSerwis _warunki;
     private readonly ZmierzchSerwis _zmierzch;
     private readonly VisiblePlanetsService _planety;
-
-    private string _blad = "";
-    private string _werdykt = "nacisnij przycisk, zeby sprawdzic niebo";
-    private bool _isBusy;
 
     public ZnaczenieViewModel(WarunkiSerwis warunki, ZmierzchSerwis zmierzch, VisiblePlanetsService planety)
     {
         _warunki = warunki;
         _zmierzch = zmierzch;
         _planety = planety;
-        PobierzCommand = new Command(async () => await Pobierz(), () => !IsBusy);
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OdswiezCommand))]
+    private bool _isBusy;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MaBlad))]
+    private string _blad = "";
+
+    [ObservableProperty] private string _werdykt = "nacisnij przycisk, zeby sprawdzic niebo";
 
     public ObservableCollection<Wskazowka> Wskazowki { get; } = new();
-    public Command PobierzCommand { get; }
-
-    public bool IsBusy
-    {
-        get => _isBusy;
-        set
-        {
-            if (!Ustaw(ref _isBusy, value)) return;
-            Zmien(nameof(Wolne));
-            PobierzCommand.ChangeCanExecute();
-        }
-    }
-
-    public bool Wolne => !IsBusy;
-
-    public string Werdykt
-    {
-        get => _werdykt;
-        set => Ustaw(ref _werdykt, value);
-    }
-
-    public string Blad
-    {
-        get => _blad;
-        set
-        {
-            if (Ustaw(ref _blad, value)) Zmien(nameof(MaBlad));
-        }
-    }
-
     public bool MaBlad => !string.IsNullOrEmpty(Blad);
 
-    public async Task Pobierz()
+    [RelayCommand(CanExecute = nameof(MoznaPobrac))]
+    private async Task Odswiez()
     {
-        if (IsBusy) return;
-
         Blad = "";
         IsBusy = true;
 
@@ -84,9 +56,11 @@ public class ZnaczenieViewModel : INotifyPropertyChanged
         }
         finally
         {
-            IsBusy = false;
+            IsBusy = false; // zawsze, nawet po bledzie
         }
     }
+
+    private bool MoznaPobrac() => !IsBusy;
 
     // progi i rady
     private void Oceny(WarunkiTeraz? teraz, Zmierzch? pory, OdpowiedzPlanety? niebo)
@@ -226,15 +200,4 @@ public class ZnaczenieViewModel : INotifyPropertyChanged
         DateTimeOffset.TryParse(tekst, Kultura, DateTimeStyles.None, out var czas) ? czas : null;
 
     private static CultureInfo Kultura => CultureInfo.InvariantCulture;
-
-    private bool Ustaw<T>(ref T pole, T wartosc, [CallerMemberName] string? nazwa = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(pole, wartosc)) return false;
-        pole = wartosc;
-        Zmien(nazwa);
-        return true;
-    }
-
-    private void Zmien(string? nazwa) =>
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nazwa));
 }

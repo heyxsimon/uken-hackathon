@@ -19,7 +19,7 @@
                 <Label Text="{Binding Werdykt}" FontSize="17" FontAttributes="Bold" />
             </Border>
 
-            <Button Text="sprawdz niebo" Command="{Binding PobierzCommand}" IsEnabled="{Binding Wolne}" />
+            <Button Text="odswiez" Command="{Binding OdswiezCommand}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 

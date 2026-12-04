@@ -20,6 +20,6 @@ public partial class MainPage : ContentPage
         base.OnAppearing();
         if (!_pierwszeWejscie) return;
         _pierwszeWejscie = false;
-        await _dane.Pobierz();
+        await _dane.OdswiezCommand.ExecuteAsync(null);
     }
 }

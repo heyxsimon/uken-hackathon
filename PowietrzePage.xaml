@@ -2,7 +2,6 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:UKEN_HACKATHON.ViewModels"
-             xmlns:models="clr-namespace:UKEN_HACKATHON.Models"
              x:Class="UKEN_HACKATHON.PowietrzePage"
              x:DataType="vm:PowietrzeViewModel"
              Title="powietrze">
@@ -15,25 +14,38 @@
 
             <Label Text="krakow, 50.06, 19.94, open-meteo" FontSize="13" />
 
-            <Button Text="pobierz dane" Command="{Binding PobierzCommand}" IsEnabled="{Binding Wolne}" />
+            <Button Text="odswiez" Command="{Binding OdswiezCommand}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 
             <Label Text="{Binding Blad}" IsVisible="{Binding MaBlad}" TextColor="Red" />
 
-            <VerticalStackLayout Spacing="6"
-                                 BindableLayout.ItemsSource="{Binding Pomiary}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="models:Pomiar">
-                        <Border Padding="12,8" StrokeThickness="1">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Label Text="{Binding Nazwa}" />
-                                <Label Grid.Column="1" Text="{Binding Wartosc}" FontAttributes="Bold" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                  RowSpacing="8" ColumnSpacing="10">
+
+                <Label Text="pm10, ug/m3" />
+                <Label Grid.Column="1" FontAttributes="Bold"
+                       Text="{Binding Pm10, StringFormat='{0:F1}', TargetNullValue='brak'}" />
+
+                <Label Grid.Row="1" Text="pm2.5, ug/m3" />
+                <Label Grid.Row="1" Grid.Column="1" FontAttributes="Bold"
+                       Text="{Binding Pm25, StringFormat='{0:F1}', TargetNullValue='brak'}" />
+
+                <Label Grid.Row="2" Text="indeks europejski" />
+                <Label Grid.Row="2" Grid.Column="1" FontAttributes="Bold"
+                       Text="{Binding Indeks, TargetNullValue='brak'}" />
+
+                <Label Grid.Row="3" Text="ocena" />
+                <Label Grid.Row="3" Grid.Column="1" FontAttributes="Bold" Text="{Binding Ocena}" />
+
+                <Label Grid.Row="4" Text="indeks uv" />
+                <Label Grid.Row="4" Grid.Column="1" FontAttributes="Bold"
+                       Text="{Binding Uv, StringFormat='{0:F1}', TargetNullValue='brak'}" />
+
+                <Label Grid.Row="5" Text="godzina pomiaru" />
+                <Label Grid.Row="5" Grid.Column="1" FontAttributes="Bold" Text="{Binding Godzina}" />
+
+            </Grid>
 
         </VerticalStackLayout>
     </ScrollView>

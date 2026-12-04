@@ -20,6 +20,6 @@ public partial class ZnaczeniePage : ContentPage
         base.OnAppearing();
         if (!_pierwszeWejscie) return;
         _pierwszeWejscie = false;
-        await _znaczenie.Pobierz();
+        await _znaczenie.OdswiezCommand.ExecuteAsync(null);
     }
 }
