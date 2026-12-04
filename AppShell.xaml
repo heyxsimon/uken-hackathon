@@ -6,9 +6,18 @@
     xmlns:local="clr-namespace:UKEN_HACKATHON"
     Title="UKEN_HACKATHON">
 
-    <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <TabBar>
+
+        <ShellContent
+            Title="niebo"
+            ContentTemplate="{DataTemplate local:MainPage}"
+            Route="MainPage" />
+
+        <ShellContent
+            Title="powietrze"
+            ContentTemplate="{DataTemplate local:PowietrzePage}"
+            Route="PowietrzePage" />
+
+    </TabBar>
 
 </Shell>
