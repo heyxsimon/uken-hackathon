@@ -22,10 +22,14 @@ public static class MauiProgram
         builder.Services.AddSingleton<VisiblePlanetsService>();
         builder.Services.AddSingleton<OpenMeteoService>();
         builder.Services.AddSingleton<PowietrzeSerwis>();
+        builder.Services.AddSingleton<WarunkiSerwis>();
+        builder.Services.AddSingleton<ZmierzchSerwis>();
         builder.Services.AddTransient<DaneViewModel>();
         builder.Services.AddTransient<PowietrzeViewModel>();
         builder.Services.AddTransient<MainPage>();
         builder.Services.AddTransient<PowietrzePage>();
+        builder.Services.AddTransient<ZnaczenieViewModel>();
+        builder.Services.AddTransient<ZnaczeniePage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

@@ -18,6 +18,11 @@
             ContentTemplate="{DataTemplate local:PowietrzePage}"
             Route="PowietrzePage" />
 
+        <ShellContent
+            Title="co to znaczy"
+            ContentTemplate="{DataTemplate local:ZnaczeniePage}"
+            Route="ZnaczeniePage" />
+
     </TabBar>
 
 </Shell>

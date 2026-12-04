@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:UKEN_HACKATHON.ViewModels"
+             xmlns:models="clr-namespace:UKEN_HACKATHON.Models"
+             x:Class="UKEN_HACKATHON.ZnaczeniePage"
+             x:DataType="vm:ZnaczenieViewModel"
+             Title="co to znaczy">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16" Spacing="10">
+
+            <Label Text="czy dzis warto obserwowac" Style="{StaticResource Headline}"
+                   SemanticProperties.HeadingLevel="Level1" />
+
+            <Label Text="krakow, 50.06, 19.94" FontSize="13" />
+
+            <Border Padding="14" StrokeThickness="2">
+                <Label Text="{Binding Werdykt}" FontSize="17" FontAttributes="Bold" />
+            </Border>
+
+            <Button Text="sprawdz niebo" Command="{Binding PobierzCommand}" IsEnabled="{Binding Wolne}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <Label Text="{Binding Blad}" IsVisible="{Binding MaBlad}" TextColor="Red" />
+
+            <VerticalStackLayout Spacing="8"
+                                 BindableLayout.ItemsSource="{Binding Wskazowki}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Wskazowka">
+                        <Border Padding="12" StrokeThickness="1">
+                            <VerticalStackLayout Spacing="3">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Nazwa}" FontAttributes="Bold" />
+                                    <Label Grid.Column="1" Text="{Binding Stan}" FontAttributes="Bold" />
+                                </Grid>
+                                <Label FontSize="13"
+                                       Text="{Binding Wartosc, StringFormat='teraz: {0}'}" />
+                                <Label FontSize="13"
+                                       Text="{Binding Prog, StringFormat='prog: {0}'}" />
+                                <Label FontSize="14" Text="{Binding Rada}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
