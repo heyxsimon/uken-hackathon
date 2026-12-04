@@ -18,7 +18,8 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
 
-        builder.Services.AddSingleton<HttpClient>();
+        // wspolny klient, limit czasu
+        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(10) });
         builder.Services.AddSingleton<VisiblePlanetsService>();
         builder.Services.AddSingleton<OpenMeteoService>();
         builder.Services.AddSingleton<PowietrzeSerwis>();

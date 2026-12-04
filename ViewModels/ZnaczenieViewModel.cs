@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UKEN_HACKATHON.Models;
@@ -36,6 +37,13 @@ public partial class ZnaczenieViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(MoznaPobrac))]
     private async Task Odswiez()
     {
+        // najpierw sprawdz siec
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            Blad = "brak internetu, wlacz wifi albo dane";
+            return;
+        }
+
         Blad = "";
         IsBusy = true;
 
@@ -47,6 +55,24 @@ public partial class ZnaczenieViewModel : ObservableObject
             await Task.WhenAll(oWarunkach, oZmierzchu, oNiebie);
 
             Oceny((await oWarunkach)?.Teraz, (await oZmierzchu)?.Wyniki, await oNiebie);
+        }
+        catch (HttpRequestException)
+        {
+            Wskazowki.Clear();
+            Werdykt = "brak oceny";
+            Blad = "serwer nie odpowiada, sprobuj za chwile";
+        }
+        catch (TaskCanceledException)
+        {
+            Wskazowki.Clear();
+            Werdykt = "brak oceny";
+            Blad = "serwer odpowiada za dlugo, sprobuj ponownie";
+        }
+        catch (JsonException)
+        {
+            Wskazowki.Clear();
+            Werdykt = "brak oceny";
+            Blad = "serwer zwrocil dziwne dane, sprobuj pozniej";
         }
         catch (Exception ex)
         {

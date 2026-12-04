@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UKEN_HACKATHON.Services;
@@ -32,6 +33,13 @@ public partial class PowietrzeViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(MoznaPobrac))]
     private async Task Odswiez()
     {
+        // najpierw sprawdz siec
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            Blad = "brak internetu, wlacz wifi albo dane";
+            return;
+        }
+
         Blad = "";
         IsBusy = true;
         try
@@ -43,6 +51,18 @@ public partial class PowietrzeViewModel : ObservableObject
             Uv = dane?.Teraz?.Uv;
             Ocena = Opis(Indeks);
             Godzina = Godz(dane?.Teraz?.Czas);
+        }
+        catch (HttpRequestException)
+        {
+            Blad = "serwer nie odpowiada, sprobuj za chwile";
+        }
+        catch (TaskCanceledException)
+        {
+            Blad = "serwer odpowiada za dlugo, sprobuj ponownie";
+        }
+        catch (JsonException)
+        {
+            Blad = "serwer zwrocil dziwne dane, sprobuj pozniej";
         }
         catch (Exception ex)
         {

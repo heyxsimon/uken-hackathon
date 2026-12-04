@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using UKEN_HACKATHON.Models;
@@ -51,6 +52,13 @@ public partial class DaneViewModel : ObservableObject
             return;
         }
 
+        // najpierw sprawdz siec
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            Blad = "brak internetu, wlacz wifi albo dane";
+            return;
+        }
+
         Blad = "";
         IsBusy = true;
         try
@@ -67,6 +75,21 @@ public partial class DaneViewModel : ObservableObject
             Godzina = Godz(teraz?.Czas);
 
             PokazObiekty(await zadaniePlanet);
+        }
+        catch (HttpRequestException)
+        {
+            Obiekty.Clear();
+            Blad = "serwer nie odpowiada, sprobuj za chwile";
+        }
+        catch (TaskCanceledException)
+        {
+            Obiekty.Clear();
+            Blad = "serwer odpowiada za dlugo, sprobuj ponownie";
+        }
+        catch (JsonException)
+        {
+            Obiekty.Clear();
+            Blad = "serwer zwrocil dziwne dane, sprobuj pozniej";
         }
         catch (Exception ex)
         {
