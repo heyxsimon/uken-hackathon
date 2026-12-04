@@ -26,7 +26,7 @@ public class CelestialBody
     [JsonPropertyName("nakedEyeObject")] public bool NakedEyeObject { get; set; }
 
     public string Summary =>
-        $"{Name} – {Constellation}, wys. {Altitude:F1}°, azymut {Azimuth:F0}°, jasność {Magnitude:F1}";
+        $"{Name} - {Constellation}, wys. {Altitude:F1} st., azymut {Azimuth:F0} st., jasnosc {Magnitude:F1}";
 }
 
 public class OpenMeteoResponse

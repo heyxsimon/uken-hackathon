@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 
 using UKEN_HACKATHON.Services;
+using UKEN_HACKATHON.ViewModels;
 
 namespace UKEN_HACKATHON;
 
@@ -20,6 +21,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<HttpClient>();
         builder.Services.AddSingleton<VisiblePlanetsService>();
         builder.Services.AddSingleton<OpenMeteoService>();
+        builder.Services.AddTransient<DaneViewModel>();
         builder.Services.AddTransient<MainPage>();
 
 #if DEBUG

@@ -1,30 +1,70 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="UKEN_HACKATHON.MainPage">
+             xmlns:vm="clr-namespace:UKEN_HACKATHON.ViewModels"
+             xmlns:models="clr-namespace:UKEN_HACKATHON.Models"
+             x:Class="UKEN_HACKATHON.MainPage"
+             x:DataType="vm:DaneViewModel"
+             Title="dane z api">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="30,20" Spacing="15">
+    <Grid RowDefinitions="Auto,*" RowSpacing="12" Padding="20,16">
 
-            <Label Text="Niebo i pogoda" Style="{StaticResource Headline}"
+        <VerticalStackLayout Spacing="10">
+
+            <Label Text="niebo i pogoda" Style="{StaticResource Headline}"
                    SemanticProperties.HeadingLevel="Level1" />
 
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Entry x:Name="LatEntry" Text="50.0647" Placeholder="Szerokość" Keyboard="Numeric" />
-                <Entry x:Name="LonEntry" Grid.Column="1" Text="19.9450" Placeholder="Długość" Keyboard="Numeric" />
+                <Entry Text="{Binding Szerokosc}" Placeholder="szerokosc" Keyboard="Numeric" />
+                <Entry Grid.Column="1" Text="{Binding Dlugosc}" Placeholder="dlugosc" Keyboard="Numeric" />
             </Grid>
 
-            <Button x:Name="LoadBtn" Text="Pobierz dane" Clicked="OnLoadClicked" />
-            <ActivityIndicator x:Name="Spinner" IsRunning="False" IsVisible="False" />
+            <Button Text="pobierz dane" Command="{Binding PobierzCommand}" IsEnabled="{Binding Wolne}" />
 
-            <Label Text="Pogoda (Open-Meteo)" Style="{StaticResource SubHeadline}" />
-            <Label x:Name="WeatherLabel" Text="–" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 
-            <Label Text="Widoczne planety (Visible Planets)" Style="{StaticResource SubHeadline}" />
-            <Label x:Name="PlanetsLabel" Text="–" />
+            <Label Text="{Binding Blad}" IsVisible="{Binding MaBlad}" TextColor="Red" />
 
-            <Label x:Name="ErrorLabel" TextColor="Red" IsVisible="False" />
+            <Label Text="pogoda teraz, open-meteo" Style="{StaticResource SubHeadline}" />
+
+            <VerticalStackLayout Spacing="4"
+                                 BindableLayout.ItemsSource="{Binding Pomiary}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Pomiar">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding Nazwa}" />
+                            <Label Grid.Column="1" Text="{Binding Wartosc}" FontAttributes="Bold" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="widoczne obiekty, visible planets" Style="{StaticResource SubHeadline}" />
+
         </VerticalStackLayout>
-    </ScrollView>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Obiekty}">
+
+            <CollectionView.EmptyView>
+                <Label Text="brak obiektow nad horyzontem" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CelestialBody">
+                    <Border Margin="0,4" Padding="12" StrokeThickness="1">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
+                            <Label Text="{Binding Constellation, StringFormat='gwiazdozbior: {0}'}" FontSize="13" />
+                            <Label Text="{Binding Altitude, StringFormat='wysokosc: {0:F1} st.'}" FontSize="13" />
+                            <Label Text="{Binding Azimuth, StringFormat='azymut: {0:F0} st.'}" FontSize="13" />
+                            <Label Text="{Binding Magnitude, StringFormat='jasnosc: {0:F1}'}" FontSize="13" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+    </Grid>
 
 </ContentPage>

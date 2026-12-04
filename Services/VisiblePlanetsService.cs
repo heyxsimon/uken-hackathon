@@ -4,7 +4,7 @@ using UKEN_HACKATHON.Models;
 
 namespace UKEN_HACKATHON.Services;
 
-/// <summary>Visible Planets API (https://visibleplanets.dev) – bez klucza API.</summary>
+// visible planets, bez klucza
 public class VisiblePlanetsService
 {
     private readonly HttpClient _http;
