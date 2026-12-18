@@ -12,12 +12,16 @@ public partial class DaneViewModel : ObservableObject
 {
     private readonly OpenMeteoService _pogoda;
     private readonly VisiblePlanetsService _planety;
+    private string _ostatniKlucz = "";
 
-    public DaneViewModel(OpenMeteoService pogoda, VisiblePlanetsService planety)
+    public DaneViewModel(OpenMeteoService pogoda, VisiblePlanetsService planety, LokalizacjaSerwis lokalizacja)
     {
         _pogoda = pogoda;
         _planety = planety;
+        Lokalizacja = lokalizacja;
     }
+
+    public LokalizacjaSerwis Lokalizacja { get; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OdswiezCommand))]
@@ -27,37 +31,40 @@ public partial class DaneViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(MaBlad))]
     private string _blad = "";
 
-    // wspolrzedne z formularza
-    [ObservableProperty] private string _szerokosc = "50.0647";
-    [ObservableProperty] private string _dlugosc = "19.9450";
-
     // wartosci pogody
     [ObservableProperty] private double? _temperatura;
     [ObservableProperty] private int? _zachmurzenie;
     [ObservableProperty] private double? _wiatr;
-    [ObservableProperty] private string _pora = "brak";
-    [ObservableProperty] private string _godzina = "brak";
+    [ObservableProperty] private string _pora = "Brak";
+    [ObservableProperty] private string _godzina = "Brak";
 
     public ObservableCollection<Obiekt> Obiekty { get; } = new();
 
     public bool MaBlad => !string.IsNullOrEmpty(Blad);
 
+    // pobierz gdy nowe miejsce
+    public async Task Wejscie()
+    {
+        if (_ostatniKlucz == Lokalizacja.Klucz || !OdswiezCommand.CanExecute(null)) return;
+        await OdswiezCommand.ExecuteAsync(null);
+    }
+
+    [RelayCommand]
+    private static Task WybierzNaMapie() => Shell.Current.GoToAsync(nameof(MapaPage));
+
     [RelayCommand(CanExecute = nameof(MoznaPobrac))]
     private async Task Odswiez()
     {
-        if (!Liczba(Szerokosc, out var szer) || !Liczba(Dlugosc, out var dl)
-            || szer is < -90 or > 90 || dl is < -180 or > 180)
-        {
-            Blad = "podaj poprawne wspolrzedne: szerokosc od -90 do 90, dlugosc od -180 do 180";
-            return;
-        }
-
         // najpierw sprawdz siec
         if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
-            Blad = "brak internetu, wlacz wifi albo dane";
+            Blad = "Brak internetu. Wlacz Wi-Fi albo dane komorkowe.";
             return;
         }
+
+        var szer = Lokalizacja.Szerokosc;
+        var dl = Lokalizacja.Dlugosc;
+        _ostatniKlucz = Lokalizacja.Klucz;
 
         Blad = "";
         IsBusy = true;
@@ -71,7 +78,7 @@ public partial class DaneViewModel : ObservableObject
             Temperatura = teraz?.Temperatura;
             Zachmurzenie = teraz?.Zachmurzenie;
             Wiatr = teraz?.Wiatr;
-            Pora = teraz?.Dzien switch { 1 => "dzien", 0 => "noc", _ => "brak" };
+            Pora = teraz?.Dzien switch { 1 => "Dzien", 0 => "Noc", _ => "Brak" };
             Godzina = Godz(teraz?.Czas);
 
             PokazObiekty(await zadaniePlanet);
@@ -79,22 +86,22 @@ public partial class DaneViewModel : ObservableObject
         catch (HttpRequestException)
         {
             Obiekty.Clear();
-            Blad = "serwer nie odpowiada, sprobuj za chwile";
+            Blad = "Serwer nie odpowiada. Sprobuj za chwile.";
         }
         catch (TaskCanceledException)
         {
             Obiekty.Clear();
-            Blad = "serwer odpowiada za dlugo, sprobuj ponownie";
+            Blad = "Serwer odpowiada za dlugo. Sprobuj ponownie.";
         }
         catch (JsonException)
         {
             Obiekty.Clear();
-            Blad = "serwer zwrocil dziwne dane, sprobuj pozniej";
+            Blad = "Serwer zwrocil dziwne dane. Sprobuj pozniej.";
         }
         catch (Exception ex)
         {
             Obiekty.Clear();
-            Blad = "nie udalo sie pobrac danych: " + ex.Message;
+            Blad = "Nie udalo sie pobrac danych: " + ex.Message;
         }
         finally
         {
@@ -118,12 +125,7 @@ public partial class DaneViewModel : ObservableObject
     }
 
     private static string Godz(string? czas) =>
-        DateTime.TryParse(czas, Kultura, DateTimeStyles.None, out var data)
-            ? data.ToString("HH:mm", Kultura)
-            : "brak";
-
-    private static bool Liczba(string? tekst, out double wartosc) =>
-        double.TryParse(tekst?.Replace(',', '.'), NumberStyles.Float, Kultura, out wartosc);
-
-    private static CultureInfo Kultura => CultureInfo.InvariantCulture;
+        DateTime.TryParse(czas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var data)
+            ? data.ToString("HH:mm", CultureInfo.InvariantCulture)
+            : "Brak";
 }

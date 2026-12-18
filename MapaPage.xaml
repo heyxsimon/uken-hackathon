@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="UKEN_HACKATHON.MapaPage"
+             Shell.NavBarIsVisible="True"
+             Shell.TabBarIsVisible="False"
+             Title="Wybierz miejsce">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <VerticalStackLayout Padding="20,14" Spacing="4">
+            <Label Text="Kliknij na mapie miejsce obserwacji" Style="{StaticResource TytulKarty}" />
+            <Label x:Name="WybranyLabel" Style="{StaticResource Podtytul}" />
+        </VerticalStackLayout>
+
+        <HybridWebView x:Name="Mapa" Grid.Row="1"
+                       HybridRoot="mapa" DefaultFile="index.html"
+                       RawMessageReceived="OnWiadomosc" />
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12" Padding="20,14">
+            <Button Text="Anuluj" Style="{StaticResource PrzyciskDrugi}" Clicked="OnAnuluj" />
+            <Button x:Name="ZapiszBtn" Grid.Column="1" Text="Zapisz miejsce" Clicked="OnZapisz" IsEnabled="False" />
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

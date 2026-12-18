@@ -14,14 +14,16 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                fonts.AddFont("Roboto-Regular.ttf", "RobotoRegular");
+                fonts.AddFont("Roboto-Medium.ttf", "RobotoMedium");
+                fonts.AddFont("Roboto-Bold.ttf", "RobotoBold");
             });
 
         // wspolny klient, limit czasu
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(10) });
         builder.Services.AddSingleton<VisiblePlanetsService>();
         builder.Services.AddSingleton<OpenMeteoService>();
+        builder.Services.AddSingleton<LokalizacjaSerwis>();
         builder.Services.AddSingleton<PowietrzeSerwis>();
         builder.Services.AddSingleton<WarunkiSerwis>();
         builder.Services.AddSingleton<ZmierzchSerwis>();
@@ -31,6 +33,7 @@ public static class MauiProgram
         builder.Services.AddTransient<PowietrzePage>();
         builder.Services.AddTransient<ZnaczenieViewModel>();
         builder.Services.AddTransient<ZnaczeniePage>();
+        builder.Services.AddTransient<MapaPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();

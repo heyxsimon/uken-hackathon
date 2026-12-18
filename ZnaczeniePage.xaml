@@ -5,41 +5,77 @@
              xmlns:models="clr-namespace:UKEN_HACKATHON.Models"
              x:Class="UKEN_HACKATHON.ZnaczeniePage"
              x:DataType="vm:ZnaczenieViewModel"
-             Title="co to znaczy">
+             Title="Co to znaczy">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20,16" Spacing="10">
+        <VerticalStackLayout Padding="20,24" Spacing="14" MaximumWidthRequest="760">
 
-            <Label Text="czy dzis warto obserwowac" Style="{StaticResource Headline}"
-                   SemanticProperties.HeadingLevel="Level1" />
+            <!-- naglowek -->
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Czy dzis warto obserwowac?" Style="{StaticResource Headline}"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="Porownanie z progami i rady" Style="{StaticResource Podtytul}" />
+            </VerticalStackLayout>
 
-            <Label Text="krakow, 50.06, 19.94" FontSize="13" />
-
-            <Border Padding="14" StrokeThickness="2">
-                <Label Text="{Binding Werdykt}" FontSize="17" FontAttributes="Bold" />
+            <!-- miejsce obserwacji -->
+            <Border Style="{StaticResource Lokalizacja}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="Miejsce" Style="{StaticResource Opis}" FontSize="12" />
+                        <Label Text="{Binding Lokalizacja.Opis}" FontFamily="RobotoMedium" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Zmien na mapie" Style="{StaticResource PrzyciskDrugi}"
+                            Command="{Binding WybierzNaMapieCommand}" />
+                </Grid>
             </Border>
 
-            <Button Text="odswiez" Command="{Binding OdswiezCommand}" />
+            <!-- werdykt -->
+            <Border Style="{StaticResource KartaAkcent}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Werdykt" Style="{StaticResource Opis}" />
+                    <Label Text="{Binding Werdykt}" FontFamily="RobotoBold" FontSize="20" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Odswiez" Command="{Binding OdswiezCommand}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 
-            <Label Text="{Binding Blad}" IsVisible="{Binding MaBlad}" TextColor="Red" />
+            <Label Text="{Binding Blad}" IsVisible="{Binding MaBlad}" Style="{StaticResource Blad}" />
 
-            <VerticalStackLayout Spacing="8"
-                                 BindableLayout.ItemsSource="{Binding Wskazowki}">
+            <Label Text="Warunki" Style="{StaticResource SubHeadline}" />
+
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Wskazowki}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="models:Wskazowka">
-                        <Border Padding="12" StrokeThickness="1">
-                            <VerticalStackLayout Spacing="3">
+                        <Border>
+                            <VerticalStackLayout Spacing="6">
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <Label Text="{Binding Nazwa}" FontAttributes="Bold" />
-                                    <Label Grid.Column="1" Text="{Binding Stan}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Nazwa}" Style="{StaticResource TytulKarty}" />
+                                    <!-- znaczek stanu -->
+                                    <Border Grid.Column="1" Padding="10,3" StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource MagentaCiemna}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Dobrze}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource BabyBlue}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label Text="{Binding Stan}" FontFamily="RobotoBold" FontSize="13" TextColor="{StaticResource Tekst}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Dobrze}" Value="True">
+                                                    <Setter Property="TextColor" Value="{StaticResource Czarny}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Border>
                                 </Grid>
-                                <Label FontSize="13"
-                                       Text="{Binding Wartosc, StringFormat='teraz: {0}'}" />
-                                <Label FontSize="13"
-                                       Text="{Binding Prog, StringFormat='prog: {0}'}" />
-                                <Label FontSize="14" Text="{Binding Rada}" />
+                                <Grid ColumnDefinitions="*,*">
+                                    <Label Style="{StaticResource Wartosc}" HorizontalOptions="Start" FontSize="15"
+                                           Text="{Binding Wartosc, StringFormat='Teraz: {0}'}" />
+                                    <Label Grid.Column="1" Style="{StaticResource Opis}" HorizontalOptions="End"
+                                           Text="{Binding Prog, StringFormat='Prog: {0}'}" />
+                                </Grid>
+                                <Label Text="{Binding Rada}" />
                             </VerticalStackLayout>
                         </Border>
                     </DataTemplate>

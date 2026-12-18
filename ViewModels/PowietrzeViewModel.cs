@@ -9,8 +9,15 @@ namespace UKEN_HACKATHON.ViewModels;
 public partial class PowietrzeViewModel : ObservableObject
 {
     private readonly PowietrzeSerwis _serwis;
+    private string _ostatniKlucz = "";
 
-    public PowietrzeViewModel(PowietrzeSerwis serwis) => _serwis = serwis;
+    public PowietrzeViewModel(PowietrzeSerwis serwis, LokalizacjaSerwis lokalizacja)
+    {
+        _serwis = serwis;
+        Lokalizacja = lokalizacja;
+    }
+
+    public LokalizacjaSerwis Lokalizacja { get; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OdswiezCommand))]
@@ -25,10 +32,20 @@ public partial class PowietrzeViewModel : ObservableObject
     [ObservableProperty] private double? _pm25;
     [ObservableProperty] private int? _indeks;
     [ObservableProperty] private double? _uv;
-    [ObservableProperty] private string _ocena = "brak";
-    [ObservableProperty] private string _godzina = "brak";
+    [ObservableProperty] private string _ocena = "Brak";
+    [ObservableProperty] private string _godzina = "Brak";
 
     public bool MaBlad => !string.IsNullOrEmpty(Blad);
+
+    // pobierz gdy nowe miejsce
+    public async Task Wejscie()
+    {
+        if (_ostatniKlucz == Lokalizacja.Klucz || !OdswiezCommand.CanExecute(null)) return;
+        await OdswiezCommand.ExecuteAsync(null);
+    }
+
+    [RelayCommand]
+    private static Task WybierzNaMapie() => Shell.Current.GoToAsync(nameof(MapaPage));
 
     [RelayCommand(CanExecute = nameof(MoznaPobrac))]
     private async Task Odswiez()
@@ -36,15 +53,16 @@ public partial class PowietrzeViewModel : ObservableObject
         // najpierw sprawdz siec
         if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
-            Blad = "brak internetu, wlacz wifi albo dane";
+            Blad = "Brak internetu. Wlacz Wi-Fi albo dane komorkowe.";
             return;
         }
 
+        _ostatniKlucz = Lokalizacja.Klucz;
         Blad = "";
         IsBusy = true;
         try
         {
-            var dane = await _serwis.PobierzAsync();
+            var dane = await _serwis.PobierzAsync(Lokalizacja.Szerokosc, Lokalizacja.Dlugosc);
             Pm10 = dane?.Teraz?.Pm10;
             Pm25 = dane?.Teraz?.Pm25;
             Indeks = dane?.Teraz?.Indeks;
@@ -54,19 +72,19 @@ public partial class PowietrzeViewModel : ObservableObject
         }
         catch (HttpRequestException)
         {
-            Blad = "serwer nie odpowiada, sprobuj za chwile";
+            Blad = "Serwer nie odpowiada. Sprobuj za chwile.";
         }
         catch (TaskCanceledException)
         {
-            Blad = "serwer odpowiada za dlugo, sprobuj ponownie";
+            Blad = "Serwer odpowiada za dlugo. Sprobuj ponownie.";
         }
         catch (JsonException)
         {
-            Blad = "serwer zwrocil dziwne dane, sprobuj pozniej";
+            Blad = "Serwer zwrocil dziwne dane. Sprobuj pozniej.";
         }
         catch (Exception ex)
         {
-            Blad = "nie udalo sie pobrac danych: " + ex.Message;
+            Blad = "Nie udalo sie pobrac danych: " + ex.Message;
         }
         finally
         {
@@ -79,17 +97,17 @@ public partial class PowietrzeViewModel : ObservableObject
     // opis indeksu europejskiego
     private static string Opis(int? indeks) => indeks switch
     {
-        null => "brak",
-        <= 20 => "bardzo dobra",
-        <= 40 => "dobra",
-        <= 60 => "umiarkowana",
-        <= 80 => "zla",
-        <= 100 => "bardzo zla",
-        _ => "fatalna"
+        null => "Brak",
+        <= 20 => "Bardzo dobra",
+        <= 40 => "Dobra",
+        <= 60 => "Umiarkowana",
+        <= 80 => "Zla",
+        <= 100 => "Bardzo zla",
+        _ => "Fatalna"
     };
 
     private static string Godz(string? czas) =>
         DateTime.TryParse(czas, CultureInfo.InvariantCulture, DateTimeStyles.None, out var data)
             ? data.ToString("HH:mm", CultureInfo.InvariantCulture)
-            : "brak";
+            : "Brak";
 }

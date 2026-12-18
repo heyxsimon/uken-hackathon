@@ -5,7 +5,6 @@ namespace UKEN_HACKATHON;
 public partial class PowietrzePage : ContentPage
 {
     private readonly PowietrzeViewModel _powietrze;
-    private bool _pierwszeWejscie = true;
 
     public PowietrzePage(PowietrzeViewModel powietrze)
     {
@@ -14,12 +13,10 @@ public partial class PowietrzePage : ContentPage
         BindingContext = powietrze;
     }
 
-    // pobierz raz po wejsciu
+    // pobierz przy wejsciu
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        if (!_pierwszeWejscie) return;
-        _pierwszeWejscie = false;
-        await _powietrze.OdswiezCommand.ExecuteAsync(null);
+        await _powietrze.Wejscie();
     }
 }

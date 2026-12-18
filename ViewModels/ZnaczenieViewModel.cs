@@ -14,8 +14,12 @@ public partial class ZnaczenieViewModel : ObservableObject
     private readonly ZmierzchSerwis _zmierzch;
     private readonly VisiblePlanetsService _planety;
 
-    public ZnaczenieViewModel(WarunkiSerwis warunki, ZmierzchSerwis zmierzch, VisiblePlanetsService planety)
+    private string _ostatniKlucz = "";
+
+    public ZnaczenieViewModel(WarunkiSerwis warunki, ZmierzchSerwis zmierzch, VisiblePlanetsService planety,
+        LokalizacjaSerwis lokalizacja)
     {
+        Lokalizacja = lokalizacja;
         _warunki = warunki;
         _zmierzch = zmierzch;
         _planety = planety;
@@ -29,10 +33,22 @@ public partial class ZnaczenieViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(MaBlad))]
     private string _blad = "";
 
-    [ObservableProperty] private string _werdykt = "nacisnij przycisk, zeby sprawdzic niebo";
+    [ObservableProperty] private string _werdykt = "Nacisnij przycisk, zeby sprawdzic niebo.";
+
+    public LokalizacjaSerwis Lokalizacja { get; }
 
     public ObservableCollection<Wskazowka> Wskazowki { get; } = new();
     public bool MaBlad => !string.IsNullOrEmpty(Blad);
+
+    // pobierz gdy nowe miejsce
+    public async Task Wejscie()
+    {
+        if (_ostatniKlucz == Lokalizacja.Klucz || !OdswiezCommand.CanExecute(null)) return;
+        await OdswiezCommand.ExecuteAsync(null);
+    }
+
+    [RelayCommand]
+    private static Task WybierzNaMapie() => Shell.Current.GoToAsync(nameof(MapaPage));
 
     [RelayCommand(CanExecute = nameof(MoznaPobrac))]
     private async Task Odswiez()
@@ -40,18 +56,22 @@ public partial class ZnaczenieViewModel : ObservableObject
         // najpierw sprawdz siec
         if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
         {
-            Blad = "brak internetu, wlacz wifi albo dane";
+            Blad = "Brak internetu. Wlacz Wi-Fi albo dane komorkowe.";
             return;
         }
+
+        var szer = Lokalizacja.Szerokosc;
+        var dl = Lokalizacja.Dlugosc;
+        _ostatniKlucz = Lokalizacja.Klucz;
 
         Blad = "";
         IsBusy = true;
 
         try
         {
-            var oWarunkach = _warunki.PobierzAsync();
-            var oZmierzchu = _zmierzch.PobierzAsync();
-            var oNiebie = _planety.GetAsync(50.06, 19.94);
+            var oWarunkach = _warunki.PobierzAsync(szer, dl);
+            var oZmierzchu = _zmierzch.PobierzAsync(szer, dl);
+            var oNiebie = _planety.GetAsync(szer, dl);
             await Task.WhenAll(oWarunkach, oZmierzchu, oNiebie);
 
             Oceny((await oWarunkach)?.Teraz, (await oZmierzchu)?.Wyniki, await oNiebie);
@@ -59,26 +79,26 @@ public partial class ZnaczenieViewModel : ObservableObject
         catch (HttpRequestException)
         {
             Wskazowki.Clear();
-            Werdykt = "brak oceny";
-            Blad = "serwer nie odpowiada, sprobuj za chwile";
+            Werdykt = "Brak oceny.";
+            Blad = "Serwer nie odpowiada. Sprobuj za chwile.";
         }
         catch (TaskCanceledException)
         {
             Wskazowki.Clear();
-            Werdykt = "brak oceny";
-            Blad = "serwer odpowiada za dlugo, sprobuj ponownie";
+            Werdykt = "Brak oceny.";
+            Blad = "Serwer odpowiada za dlugo. Sprobuj ponownie.";
         }
         catch (JsonException)
         {
             Wskazowki.Clear();
-            Werdykt = "brak oceny";
-            Blad = "serwer zwrocil dziwne dane, sprobuj pozniej";
+            Werdykt = "Brak oceny.";
+            Blad = "Serwer zwrocil dziwne dane. Sprobuj pozniej.";
         }
         catch (Exception ex)
         {
             Wskazowki.Clear();
-            Werdykt = "brak oceny";
-            Blad = "nie udalo sie pobrac danych: " + ex.Message;
+            Werdykt = "Brak oceny.";
+            Blad = "Nie udalo sie pobrac danych: " + ex.Message;
         }
         finally
         {
@@ -104,48 +124,48 @@ public partial class ZnaczenieViewModel : ObservableObject
     {
         if (zachmurzenie is null)
         {
-            Wskazowki.Add(new Wskazowka("zachmurzenie", "brak", "do 30 %", false, "brak danych o chmurach"));
+            Wskazowki.Add(new Wskazowka("Zachmurzenie", "Brak", "do 30 %", false, "Brak danych o chmurach."));
             return;
         }
 
         var rada = zachmurzenie switch
         {
-            <= 30 => "niebo czyste, warto wyjsc",
-            <= 70 => "chmury miejscami, moze sie udac",
-            _ => "niebo zakryte, dzis nic nie zobaczysz"
+            <= 30 => "Niebo czyste, warto wyjsc.",
+            <= 70 => "Chmury miejscami, moze sie udac.",
+            _ => "Niebo zakryte, dzis nic nie zobaczysz."
         };
-        Wskazowki.Add(new Wskazowka("zachmurzenie", zachmurzenie + " %", "do 30 %", zachmurzenie <= 30, rada));
+        Wskazowki.Add(new Wskazowka("Zachmurzenie", zachmurzenie + " %", "do 30 %", zachmurzenie <= 30, rada));
     }
 
     private void Powietrze(double? metry)
     {
         if (metry is null)
         {
-            Wskazowki.Add(new Wskazowka("widzialnosc", "brak", "od 10 km", false, "brak danych o widzialnosci"));
+            Wskazowki.Add(new Wskazowka("Widzialnosc", "Brak", "od 10 km", false, "Brak danych o widzialnosci."));
             return;
         }
 
         var km = metry.Value / 1000;
         var dobrze = km >= 10;
         var rada = dobrze
-            ? "powietrze przejrzyste, obraz bedzie ostry"
-            : "mgla albo smog, gwiazdy beda blade";
-        Wskazowki.Add(new Wskazowka("widzialnosc", km.ToString("F0", Kultura) + " km", "od 10 km", dobrze, rada));
+            ? "Powietrze przejrzyste, obraz bedzie ostry."
+            : "Mgla albo smog, gwiazdy beda blade.";
+        Wskazowki.Add(new Wskazowka("Widzialnosc", km.ToString("F0", Kultura) + " km", "od 10 km", dobrze, rada));
     }
 
     private void Para(int? wilgotnosc)
     {
         if (wilgotnosc is null)
         {
-            Wskazowki.Add(new Wskazowka("wilgotnosc", "brak", "do 90 %", false, "brak danych o wilgotnosci"));
+            Wskazowki.Add(new Wskazowka("Wilgotnosc", "Brak", "do 90 %", false, "Brak danych o wilgotnosci."));
             return;
         }
 
         var dobrze = wilgotnosc <= 90;
         var rada = dobrze
-            ? "szkla nie powinny parowac"
-            : "optyka bedzie parowac, we scierke";
-        Wskazowki.Add(new Wskazowka("wilgotnosc", wilgotnosc + " %", "do 90 %", dobrze, rada));
+            ? "Szkla nie powinny parowac."
+            : "Optyka bedzie parowac, we scierke.";
+        Wskazowki.Add(new Wskazowka("Wilgotnosc", wilgotnosc + " %", "do 90 %", dobrze, rada));
     }
 
     // ciemno po zmierzchu astronomicznym
@@ -158,17 +178,17 @@ public partial class ZnaczenieViewModel : ObservableObject
         if (start is null || koniec is null)
         {
             var jasno = dzien == 1;
-            Wskazowki.Add(new Wskazowka("pora doby", jasno ? "dzien" : "noc", "po zmierzchu", !jasno,
-                jasno ? "poczekaj do wieczora" : "jest ciemno, mozna patrzec"));
+            Wskazowki.Add(new Wskazowka("Pora doby", jasno ? "Dzien" : "Noc", "po zmierzchu", !jasno,
+                jasno ? "Poczekaj do wieczora." : "Jest ciemno, mozna patrzec."));
             return;
         }
 
         var ciemno = teraz >= start.Value || teraz <= koniec.Value;
         var godzina = start.Value.ToLocalTime().ToString("HH:mm", Kultura);
         var rada = ciemno
-            ? "jest wystarczajaco ciemno"
-            : "poczekaj do " + godzina + ", wczesniej niebo jest za jasne";
-        Wskazowki.Add(new Wskazowka("pora doby", teraz.ToLocalTime().ToString("HH:mm", Kultura),
+            ? "Jest wystarczajaco ciemno."
+            : "Poczekaj do " + godzina + ", wczesniej niebo jest za jasne.";
+        Wskazowki.Add(new Wskazowka("Pora doby", teraz.ToLocalTime().ToString("HH:mm", Kultura),
             "po " + godzina, ciemno, rada));
     }
 
@@ -182,17 +202,17 @@ public partial class ZnaczenieViewModel : ObservableObject
 
         if (najlepszy is null)
         {
-            Wskazowki.Add(new Wskazowka("obiekt do obserwacji", "brak", "wysokosc od 15 st.", false,
-                "nic jasnego nie wzeszlo, sprobuj o innej porze"));
+            Wskazowki.Add(new Wskazowka("Obiekt do obserwacji", "Brak", "wysokosc od 15 st.", false,
+                "Nic jasnego nie wzeszlo, sprobuj o innej porze."));
             return;
         }
 
         var dobrze = najlepszy.Wysokosc >= 15;
         var wysokosc = najlepszy.Wysokosc.ToString("F0", Kultura);
         var rada = dobrze
-            ? "szukaj na " + Kierunek(najlepszy.Azymut) + ", " + wysokosc + " st. nad horyzontem"
-            : "jest nisko nad horyzontem, zaslonia go budynki i drzewa";
-        Wskazowki.Add(new Wskazowka("obiekt do obserwacji", najlepszy.Nazwa + ", " + wysokosc + " st.",
+            ? "Szukaj na " + Kierunek(najlepszy.Azymut) + ", " + wysokosc + " st. nad horyzontem."
+            : "Jest nisko nad horyzontem, zaslonia go budynki i drzewa.";
+        Wskazowki.Add(new Wskazowka("Obiekt do obserwacji", najlepszy.Nazwa + ", " + wysokosc + " st.",
             "wysokosc od 15 st.", dobrze, rada));
     }
 
@@ -201,10 +221,10 @@ public partial class ZnaczenieViewModel : ObservableObject
         var slabe = Wskazowki.Count(w => !w.Dobrze);
         return slabe switch
         {
-            0 => "dzis warto wyjsc i popatrzec w niebo",
-            1 => "mozna sprobowac, jeden warunek jest slaby",
-            2 => "warunki srednie, raczej sie nie uda",
-            _ => "dzis nie warto, zostan w domu"
+            0 => "Dzis warto wyjsc i popatrzec w niebo.",
+            1 => "Mozna sprobowac, jeden warunek jest slaby.",
+            2 => "Warunki srednie, raczej sie nie uda.",
+            _ => "Dzis nie warto, zostan w domu."
         };
     }
 

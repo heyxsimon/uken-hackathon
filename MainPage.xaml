@@ -5,77 +5,92 @@
              xmlns:models="clr-namespace:UKEN_HACKATHON.Models"
              x:Class="UKEN_HACKATHON.MainPage"
              x:DataType="vm:DaneViewModel"
-             Title="dane z api">
+             Title="Niebo">
 
-    <Grid RowDefinitions="Auto,*" RowSpacing="12" Padding="20,16">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24" Spacing="14" MaximumWidthRequest="760">
 
-        <VerticalStackLayout Spacing="10">
+            <!-- naglowek -->
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Niebo i pogoda" Style="{StaticResource Headline}"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="Co widac teraz nad Toba" Style="{StaticResource Podtytul}" />
+            </VerticalStackLayout>
 
-            <Label Text="niebo i pogoda" Style="{StaticResource Headline}"
-                   SemanticProperties.HeadingLevel="Level1" />
+            <!-- miejsce obserwacji -->
+            <Border Style="{StaticResource Lokalizacja}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="Miejsce" Style="{StaticResource Opis}" FontSize="12" />
+                        <Label Text="{Binding Lokalizacja.Opis}" FontFamily="RobotoMedium" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Zmien na mapie" Style="{StaticResource PrzyciskDrugi}"
+                            Command="{Binding WybierzNaMapieCommand}" />
+                </Grid>
+            </Border>
 
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Entry Text="{Binding Szerokosc}" Placeholder="szerokosc" Keyboard="Numeric" />
-                <Entry Grid.Column="1" Text="{Binding Dlugosc}" Placeholder="dlugosc" Keyboard="Numeric" />
-            </Grid>
-
-            <Button Text="odswiez" Command="{Binding OdswiezCommand}" />
+            <Button Text="Odswiez" Command="{Binding OdswiezCommand}" />
 
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
 
-            <Label Text="{Binding Blad}" IsVisible="{Binding MaBlad}" TextColor="Red" />
+            <Label Text="{Binding Blad}" IsVisible="{Binding MaBlad}" Style="{StaticResource Blad}" />
 
-            <Label Text="pogoda teraz, open-meteo" Style="{StaticResource SubHeadline}" />
+            <!-- pogoda -->
+            <Label Text="Pogoda teraz, Open-Meteo" Style="{StaticResource SubHeadline}" />
 
-            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                  RowSpacing="4" ColumnSpacing="10">
+            <Border>
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
 
-                <Label Text="temperatura, C" />
-                <Label Grid.Column="1" FontAttributes="Bold"
-                       Text="{Binding Temperatura, StringFormat='{0:F1}', TargetNullValue='brak'}" />
+                    <Label Text="Temperatura, C" Style="{StaticResource Nazwa}" />
+                    <Label Grid.Column="1" Style="{StaticResource Wartosc}"
+                           Text="{Binding Temperatura, StringFormat='{0:F1}', TargetNullValue='Brak'}" />
 
-                <Label Grid.Row="1" Text="zachmurzenie, %" />
-                <Label Grid.Row="1" Grid.Column="1" FontAttributes="Bold"
-                       Text="{Binding Zachmurzenie, TargetNullValue='brak'}" />
+                    <Label Grid.Row="1" Text="Zachmurzenie, %" Style="{StaticResource Nazwa}" />
+                    <Label Grid.Row="1" Grid.Column="1" Style="{StaticResource Wartosc}"
+                           Text="{Binding Zachmurzenie, TargetNullValue='Brak'}" />
 
-                <Label Grid.Row="2" Text="wiatr, km/h" />
-                <Label Grid.Row="2" Grid.Column="1" FontAttributes="Bold"
-                       Text="{Binding Wiatr, StringFormat='{0:F0}', TargetNullValue='brak'}" />
+                    <Label Grid.Row="2" Text="Wiatr, km/h" Style="{StaticResource Nazwa}" />
+                    <Label Grid.Row="2" Grid.Column="1" Style="{StaticResource Wartosc}"
+                           Text="{Binding Wiatr, StringFormat='{0:F0}', TargetNullValue='Brak'}" />
 
-                <Label Grid.Row="3" Text="pora" />
-                <Label Grid.Row="3" Grid.Column="1" FontAttributes="Bold" Text="{Binding Pora}" />
+                    <Label Grid.Row="3" Text="Pora" Style="{StaticResource Nazwa}" />
+                    <Label Grid.Row="3" Grid.Column="1" Style="{StaticResource Wartosc}" Text="{Binding Pora}" />
 
-                <Label Grid.Row="4" Text="godzina pomiaru" />
-                <Label Grid.Row="4" Grid.Column="1" FontAttributes="Bold" Text="{Binding Godzina}" />
+                    <Label Grid.Row="4" Text="Godzina pomiaru" Style="{StaticResource Nazwa}" />
+                    <Label Grid.Row="4" Grid.Column="1" Style="{StaticResource Wartosc}" Text="{Binding Godzina}" />
 
-            </Grid>
+                </Grid>
+            </Border>
 
-            <Label Text="widoczne obiekty, visible planets" Style="{StaticResource SubHeadline}" />
+            <!-- obiekty na niebie -->
+            <Label Text="Widoczne obiekty, Visible Planets" Style="{StaticResource SubHeadline}" />
+
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Obiekty}">
+                <BindableLayout.EmptyView>
+                    <Label Text="Brak obiektow nad horyzontem." Style="{StaticResource Opis}" />
+                </BindableLayout.EmptyView>
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Obiekt">
+                        <Border>
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+                                <Label Text="{Binding Nazwa}" Style="{StaticResource TytulKarty}" TextColor="{StaticResource Magenta}" />
+                                <Label Grid.Row="1" Style="{StaticResource Opis}"
+                                       Text="{Binding Gwiazdozbior, StringFormat='Gwiazdozbior: {0}'}" />
+                                <VerticalStackLayout Grid.Column="1" Grid.RowSpan="2" HorizontalOptions="End" Spacing="2">
+                                    <Label Style="{StaticResource Wartosc}" FontSize="15"
+                                           Text="{Binding Wysokosc, StringFormat='Wysokosc {0:F1} st.'}" />
+                                    <Label Style="{StaticResource Opis}" HorizontalOptions="End"
+                                           Text="{Binding Azymut, StringFormat='Azymut {0:F0} st.'}" />
+                                    <Label Style="{StaticResource Opis}" HorizontalOptions="End"
+                                           Text="{Binding Jasnosc, StringFormat='Jasnosc {0:F1}'}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
 
         </VerticalStackLayout>
-
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Obiekty}">
-
-            <CollectionView.EmptyView>
-                <Label Text="brak obiektow nad horyzontem" />
-            </CollectionView.EmptyView>
-
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:Obiekt">
-                    <Border Margin="0,4" Padding="12" StrokeThickness="1">
-                        <VerticalStackLayout Spacing="2">
-                            <Label Text="{Binding Nazwa}" FontAttributes="Bold" FontSize="16" />
-                            <Label Text="{Binding Gwiazdozbior, StringFormat='gwiazdozbior: {0}'}" FontSize="13" />
-                            <Label Text="{Binding Wysokosc, StringFormat='wysokosc: {0:F1} st.'}" FontSize="13" />
-                            <Label Text="{Binding Azymut, StringFormat='azymut: {0:F0} st.'}" FontSize="13" />
-                            <Label Text="{Binding Jasnosc, StringFormat='jasnosc: {0:F1}'}" FontSize="13" />
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-
-        </CollectionView>
-
-    </Grid>
+    </ScrollView>
 
 </ContentPage>

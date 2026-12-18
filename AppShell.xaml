@@ -4,22 +4,22 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:UKEN_HACKATHON"
-    Title="UKEN_HACKATHON">
+    Title="Niebo nad nami">
 
-    <TabBar>
+    <TabBar Shell.NavBarIsVisible="False">
 
         <ShellContent
-            Title="niebo"
+            Title="Niebo"
             ContentTemplate="{DataTemplate local:MainPage}"
             Route="MainPage" />
 
         <ShellContent
-            Title="powietrze"
+            Title="Powietrze"
             ContentTemplate="{DataTemplate local:PowietrzePage}"
             Route="PowietrzePage" />
 
         <ShellContent
-            Title="co to znaczy"
+            Title="Co to znaczy"
             ContentTemplate="{DataTemplate local:ZnaczeniePage}"
             Route="ZnaczeniePage" />
 

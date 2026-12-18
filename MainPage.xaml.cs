@@ -5,7 +5,6 @@ namespace UKEN_HACKATHON;
 public partial class MainPage : ContentPage
 {
     private readonly DaneViewModel _dane;
-    private bool _pierwszeWejscie = true;
 
     public MainPage(DaneViewModel dane)
     {
@@ -14,12 +13,10 @@ public partial class MainPage : ContentPage
         BindingContext = dane;
     }
 
-    // pobierz raz po wejsciu
+    // pobierz przy wejsciu
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        if (!_pierwszeWejscie) return;
-        _pierwszeWejscie = false;
-        await _dane.OdswiezCommand.ExecuteAsync(null);
+        await _dane.Wejscie();
     }
 }

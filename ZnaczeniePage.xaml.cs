@@ -5,7 +5,6 @@ namespace UKEN_HACKATHON;
 public partial class ZnaczeniePage : ContentPage
 {
     private readonly ZnaczenieViewModel _znaczenie;
-    private bool _pierwszeWejscie = true;
 
     public ZnaczeniePage(ZnaczenieViewModel znaczenie)
     {
@@ -14,12 +13,10 @@ public partial class ZnaczeniePage : ContentPage
         BindingContext = znaczenie;
     }
 
-    // pobierz raz po wejsciu
+    // pobierz przy wejsciu
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        if (!_pierwszeWejscie) return;
-        _pierwszeWejscie = false;
-        await _znaczenie.OdswiezCommand.ExecuteAsync(null);
+        await _znaczenie.Wejscie();
     }
 }

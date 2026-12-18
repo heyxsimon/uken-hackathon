@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        html, body, #mapa { height: 100%; margin: 0; background: #07070A; }
+        .leaflet-container { font-family: Roboto, Arial, sans-serif; }
+        .leaflet-control-attribution { background: rgba(0,0,0,.6) !important; color: #9AA3B2; }
+        .leaflet-control-attribution a { color: #89CFF0; }
+        .kropka {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #E0218A; border: 3px solid #89CFF0;
+            box-shadow: 0 0 14px #E0218A;
+        }
+    </style>
+    <script src="_framework/hybridwebview.js"></script>
+</head>
+<body>
+    <div id="mapa"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // mapa ciemna
+        const mapa = L.map('mapa', { zoomControl: true }).setView([50.0647, 19.9450], 11);
+        const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+        L.tileLayer(esri + 'World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 16,
+            attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap'
+        }).addTo(mapa);
+
+        // nazwy miejsc
+        L.tileLayer(esri + 'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(mapa);
+
+        const ikona = L.divIcon({ className: '', html: '<div class="kropka"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+        let znacznik = null;
+
+        // pinezka w punkcie
+        function pokaz(szer, dl) {
+            if (znacznik) znacznik.setLatLng([szer, dl]);
+            else znacznik = L.marker([szer, dl], { icon: ikona }).addTo(mapa);
+        }
+
+        // ustawienie z aplikacji
+        function ustaw(szer, dl) {
+            pokaz(szer, dl);
+            mapa.setView([szer, dl], 11);
+        }
+
+        // klik wysyla wspolrzedne
+        mapa.on('click', e => {
+            const szer = e.latlng.lat.toFixed(4);
+            const dl = e.latlng.wrap().lng.toFixed(4);
+            pokaz(szer, dl);
+            window.HybridWebView.SendRawMessage('punkt;' + szer + ';' + dl);
+        });
+
+        window.addEventListener('load', () => window.HybridWebView.SendRawMessage('gotowe'));
+    </script>
+</body>
+</html>
